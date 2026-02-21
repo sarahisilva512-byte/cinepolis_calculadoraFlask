@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinépolis - Calculadora de Boletas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #003087;
+            color: white;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(0,0,0,0.3);
+            padding: 30px;
+            border-radius: 15px;
+        }
+        h1 {
+            color: #ffd700;
+        }
+        .form-group {
+            margin: 15px 0;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+        .radio-group {
+            margin: 10px 0;
+        }
+        button {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #b20710;
+        }
+        .resultado {
+            background: rgba(255,255,255,0.9);
+            color: black;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        .error {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Cinépolis - La Capital del Cine</h1>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label>Nombre:</label>
+            <input type="text" name="nombre" required placeholder="Escribe tu nombre">
+        </div>
+        
+        <div class="form-group">
+            <label>Cantidad de boletas a comprar (máx. 7):</label>
+            <input type="number" name="cantidad_boletas" min="1" max="7" required value="1">
+        </div>
+        
+        <div class="form-group radio-group">
+            <label>¿Posee Tarjeta Cineco?</label>
+            <input type="radio" name="tarjeta" value="si" checked> Sí
+            <input type="radio" name="tarjeta" value="no"> No
+        </div>
+
+        <div class="form-group" style="opacity:0.6;">
+            <label>Cantidad de compradores:</label>
+            <input type="number" name="cantidad_compradores" min="1" value="1">
+        </div>
+        
+        <button type="submit">Procesar</button>
+        <button type="button" onclick="window.location.href='/'">Limpiar / Salir</button>
+    </form>
+
+    {% if resultado %}
+        <div class="resultado">
+            {% if resultado.error %}
+                <p class="error">{{ resultado.error }}</p>
+            {% else %}
+                <h2>Resultado para {{ resultado.nombre }}</h2>
+                <p>Boletas solicitadas: <strong>{{ resultado.cantidad_boletas }}</strong></p>
+                <p>Subtotal (sin descuentos): <strong>${{ resultado.subtotal | int }}</strong></p>
+                
+                {% if resultado.descuento_cantidad_porcentaje > 0 %}
+                    <p>Descuento por cantidad ({{ resultado.descuento_cantidad_porcentaje }}%): aplicado</p>
+                {% else %}
+                    <p>Sin descuento por cantidad</p>
+                {% endif %}
+                
+                <p>Valor con descuento cantidad: <strong>${{ resultado.valor_con_desc_cantidad | int }}</strong></p>
+                
+                {% if resultado.descuento_tarjeta_porcentaje > 0 %}
+                    <p>Descuento adicional tarjeta Cineco (10%): aplicado</p>
+                {% endif %}
+                
+                <hr>
+                <h3>VALOR A PAGAR: ${{ resultado.valor_final | int }}</h3>
+                <p>Máximo permitido por persona: {{ resultado.max_boletas }} boletas</p>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+    <footer style="margin-top:40px; font-size:0.9em;">
+        Precio base: $12,000 por boleta • Máx 7 por persona
+    </footer>
+</div>
+
+</body>
+</html>
