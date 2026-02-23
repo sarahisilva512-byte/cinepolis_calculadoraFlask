@@ -1,65 +1,51 @@
-#app.py
-
 
 from flask import Flask, render_template, request
+import forms
 
 app = Flask(__name__)
 
 PRECIO_BOLETA = 12000
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/")
+@app.route("/index")
 def index():
-    resultado = None
-    
-    if request.method == "POST":
-        try:
-            nombre = request.form.get("nombre", "").strip()
-            cantidad_compradores = int(request.form.get("cantidad_compradores", 1))
-            tiene_tarjeta = request.form.get("tarjeta") == "si"
-            cantidad_boletas = int(request.form.get("cantidad_boletas", 0))
-            
-            # Validaciones
-            if not nombre:
-                resultado = {"error": "Debes escribir un nombre"}
-            elif cantidad_boletas < 1:
-                resultado = {"error": "La cantidad de boletas debe ser al menos 1"}
-            elif cantidad_boletas > 7:
-                resultado = {"error": "No se pueden comprar más de 7 boletas por persona"}
-            else:
-                # Calcular subtotal sin descuentos
-                subtotal = cantidad_boletas * PRECIO_BOLETA
-                
-                # Descuento por cantidad
-                if cantidad_boletas >= 6:
-                    descuento_cantidad = 0.15
-                elif cantidad_boletas >= 3:
-                    descuento_cantidad = 0.10
-                else:
-                    descuento_cantidad = 0.0
-                
-                valor_con_desc_cantidad = subtotal * (1 - descuento_cantidad)
-                
-                # Descuento adicional por tarjeta Cineco
-                descuento_tarjeta = 0.10 if tiene_tarjeta else 0.0
-                valor_final = valor_con_desc_cantidad * (1 - descuento_tarjeta)
-                
-                # Resultado final
-                resultado = {
-                    "nombre": nombre,
-                    "cantidad_boletas": cantidad_boletas,
-                    "subtotal": subtotal,
-                    "descuento_cantidad_porcentaje": int(descuento_cantidad * 100),
-                    "valor_con_desc_cantidad": round(valor_con_desc_cantidad),
-                    "descuento_tarjeta_porcentaje": int(descuento_tarjeta * 100),
-                    "valor_final": round(valor_final),
-                    "max_boletas": 7
-                }
-                
-        except ValueError:
-            resultado = {"error": "Ingresa numeros validos en los campos numericos"}
-    
-    return render_template("index.html", resultado=resultado)
+    return render_template("index.html")
 
 
-if __name__ == "__main__":
+@app.route("/cine", methods=["GET", "POST"])
+def cine():
+    form = forms.CineForm(request.form)
+    total = 0
+    descuento = 0
+    nombre = ""
+    cantidad = 0
+
+    if request.method == "POST" and form.validate():
+        nombre = form.nombre.data
+        cantidad = form.cantidad.data
+        tarjeta = form.tarjeta.data
+
+        subtotal = cantidad * PRECIO_BOLETA
+
+        # Descuento por cantidad
+        if cantidad > 5:
+            descuento = subtotal * 0.15
+        elif 3 <= cantidad <= 5:
+            descuento = subtotal * 0.10
+        else:
+            descuento = 0
+
+        total = subtotal - descuento
+
+        # Descuento adicional por tarjeta
+        if tarjeta:
+            total = total - (total * 0.10)
+
+    return render_template("resultado.html",
+                           form=form,
+                           nombre=nombre,
+                           cantidad=cantidad,
+                           total=total)
+
+if __name__ == '__main__':
     app.run(debug=True)

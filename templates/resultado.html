@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+    <h2>Resultado de la Compra</h2>
+
+    {% if nombre %}
+        <p><strong>Nombre:</strong> {{ nombre }}</p>
+        <p><strong>Cantidad de Boletas:</strong> {{ cantidad }}</p>
+        <p><strong>Total a Pagar:</strong> ${{ total }}</p>
+    {% endif %}
+
+    <br>
+    <a href="/index">
+        <button>Nueva compra</button>
+    </a>
+
+</div>
+{% endblock %}
